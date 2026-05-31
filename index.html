@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今天吃什麼捏？—— 選擇障礙終結器 </title>
+    <style>
+        :root {
+            --primary-color: #ff6b6b;
+            --secondary-color: #4ecdc4;
+            --dark-color: #2d3436;
+            --light-color: #f7f9fa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, "Microsoft JhengHei";
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        /* 狀態選擇器樣式 */
+        .status-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .status-option {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 12px 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: bold;
+            color: var(--dark-color);
+            background-color: white;
+        }
+
+        .status-option:hover {
+            border-color: var(--primary-color);
+            background-color: #fff5f5;
+        }
+
+        .status-option.selected {
+            border-color: var(--primary-color);
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* 盲盒與按鈕樣式 */
+        .slot-machine {
+            background-color: var(--light-color);
+            border: 3px dashed #b2bec3;
+            border-radius: 15px;
+            padding: 30px 20px;
+            margin-bottom: 25px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #636e72;
+            min-height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .slot-machine.active {
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+            background-color: #fff5f5;
+            transform: scale(1.05);
+        }
+
+        .btn-spin {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+            transition: transform 0.1s, background-color 0.2s;
+            width: 80%;
+        }
+
+        .btn-spin:hover {
+            background-color: #ff5252;
+        }
+
+        .btn-spin:active {
+            transform: scale(0.95);
+        }
+
+        /* 第一層導航按鈕樣式 */
+        .action-group {
+            display: none; /* 預設隱藏 */
+            gap: 15px;
+            margin-top: 25px;
+            justify-content: center;
+        }
+
+        .btn-action {
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            flex: 1;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn-action:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-maps {
+            background-color: #4285F4;
+            color: white;
+        }
+
+        .btn-delivery-main {
+            background-color: #2d3436;
+            color: white;
+        }
+
+        /* 第二層：外送平台二選一按鈕樣式 */
+        .delivery-options {
+            display: none; /* 預設隱藏 */
+            gap: 15px;
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f1f2f6;
+            border-radius: 12px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-panda {
+            background-color: #d80c54;
+            color: white;
+        }
+
+        .btn-uber {
+            background-color: #06c167;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>今天吃什麼？</h1>
+    <div class="subtitle">專為選擇障礙打造的盲盒抽獎機</div>
+
+    <div class="status-container" id="statusContainer">
+        <div class="status-option" data-status="empty">💸 口袋空空</div>
+        <div class="status-option" data-status="fancy">🤑 吃點好料</div>
+        <div class="status-option" data-status="clueless">🤷‍♂️ 就想不到</div>
+        <div class="status-option" data-status="snack">🍿 小點心</div>
+    </div>
+
+    <div class="slot-machine" id="resultDisplay">
+        🎁 點擊下方按鈕開箱盲盒
+    </div>
+
+    <button class="btn-spin" id="spinBtn">啟動盲盒抽獎！</button>
+
+    <div class="action-group" id="actionGroup">
+        <button class="btn-action btn-maps" id="mapsBtn">📍 帶穩去吃 (導航)</button>
+        <button class="btn-action btn-delivery-main" id="deliveryMainBtn">🛵 我要叫外送...</button>
+    </div>
+
+    <div class="delivery-options" id="deliveryOptions">
+        <button class="btn-action btn-panda" id="pandaBtn">💗 Foodpanda APP</button>
+        <button class="btn-action btn-uber" id="uberBtn">💚 Uber Eats APP</button>
+    </div>
+</div>
+
+<script>
+    const foodDatabase = {
+        empty: ["肉燥飯+貢丸湯", "陽春麵加滷蛋", "超商", "滿漢大餐泡麵", "大腸蚵仔麵線", "甜不辣黑輪", "台式豬排便當", "連鎖鍋貼水餃", "素食什錦麵", "古早味蔥抓餅", "潤餅捲", "清蒸肉圓", "切仔麵黑白切", "咖哩調理包飯", "肉鬆蛋吐司"],
+        fancy: ["頂級和牛燒肉", "麻辣鴛鴦火鍋", "日式生魚片丼飯", "美式厚切肋眼牛排", "義式餐酒館燉飯", "小籠包", "港式飲茶點心", "泰式酸辣料理", "韓式料理", "法式料理", "生猛海鮮熱炒", "壽司", "西班牙海鮮燉飯", "印度正宗咖哩烤餅", "壽喜燒"],
+        clueless: ["肉絲蛋炒飯", "炸雞腿便當", "麥當勞", "肯德基咔啦脆雞", "摩斯漢堡", "日式豚骨拉麵", "小火鍋", "吉野家牛丼飯", "八方雲集鍋貼", "三商巧福牛肉麵", "什錦炒麵", "拿坡里披薩", "Subway潛艇堡"],
+        snack: ["脆皮現烤雞蛋糕", "爆漿紅豆餅", "地瓜球", "鹹酥雞", "碳烤大雞排", "大腸包小腸", "臭豆腐", "黑糖珍珠鮮奶", "芒果雪花冰", "綜合豆花芋圓", "現切新鮮水果盤", "鬆餅", "章魚燒小丸子", "起司馬鈴薯", "烤玉米"]
+    };
+
+    let selectedStatus = null;
+    let isSpinning = false;
+    let finalFood = "";
+
+    // 狀態選取
+    const options = document.querySelectorAll('.status-option');
+    options.forEach(option => {
+        option.addEventListener('click', () => {
+            if (isSpinning) return;
+            options.forEach(opt => opt.classList.remove('selected'));
+            option.classList.add('selected');
+            selectedStatus = option.getAttribute('data-status');
+        });
+    });
+
+    const spinBtn = document.getElementById('spinBtn');
+    const resultDisplay = document.getElementById('resultDisplay');
+    const actionGroup = document.getElementById('actionGroup');
+    const deliveryOptions = document.getElementById('deliveryOptions');
+
+    // 點擊抽獎
+    spinBtn.addEventListener('click', () => {
+        if (!selectedStatus) {
+            alert("請先選擇你現在的心情或狀態喔！🤔");
+            return;
+        }
+
+        if (isSpinning) return;
+
+        isSpinning = true;
+        actionGroup.style.display = 'none';
+        deliveryOptions.style.display = 'none';
+        resultDisplay.classList.add('active');
+
+        const pool = foodDatabase[selectedStatus];
+        let counter = 0;
+        
+        const interval = setInterval(() => {
+            const randomFood = pool[Math.floor(Math.random() * pool.length)];
+            resultDisplay.innerText = "🎰 " + randomFood;
+            counter++;
+
+            if (counter > 25) {
+                clearInterval(interval);
+                
+                finalFood = pool[Math.floor(Math.random() * pool.length)];
+                resultDisplay.innerText = "🎉 恭喜抽中：" + finalFood;
+                resultDisplay.classList.remove('active');
+                isSpinning = false;
+
+                actionGroup.style.display = 'flex';
+            }
+        }, 80);
+    });
+
+    // 導航到 Google Maps
+    document.getElementById('mapsBtn').addEventListener('click', () => {
+        if (!finalFood) return;
+        const query = encodeURIComponent("附近 " + finalFood);
+        const webUrl = "https://www.google.com/maps/search/?api=1&query=" + query;
+        window.open(webUrl, '_blank');
+    });
+
+    // 點擊展開外送平台
+    document.getElementById('deliveryMainBtn').addEventListener('click', () => {
+        if (deliveryOptions.style.display === 'flex') {
+            deliveryOptions.style.display = 'none';
+        } else {
+            deliveryOptions.style.display = 'flex';
+        }
+    });
+
+    // 串接 Foodpanda APP / 網頁
+    document.getElementById('pandaBtn').addEventListener('click', () => {
+        if (!finalFood) return;
+        const query = encodeURIComponent(finalFood);
+        const appUrl = "foodpanda://restaurants?search=" + query;
+        const webUrl = "https://www.foodpanda.com.tw/restaurants?search=" + query;
+        
+        window.location.href = appUrl;
+        setTimeout(() => {
+            window.open(webUrl, '_blank');
+        }, 500);
+    });
+
+    // 串接 Uber Eats APP / 網頁
+    document.getElementById('uberBtn').addEventListener('click', () => {
+        if (!finalFood) return;
+        const query = encodeURIComponent(finalFood);
+        const appUrl = "ubereats://search?q=" + query;
+        const webUrl = "https://www.ubereats.com/tw/search?q=" + query;
+        
+        window.location.href = appUrl;
+        setTimeout(() => {
+            window.open(webUrl, '_blank');
+        }, 500);
+    });
+</script>
+
+</body>
+</html>
